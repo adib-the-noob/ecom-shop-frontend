@@ -50,3 +50,31 @@
   font-stretch: 80%;
   @apply font-extrabold tabular-nums;
 }
+
+/* A product description, which is HTML from the editor in the warehouse. The same rules are in ../ecom-w-db. */
+@layer components {
+  .description {
+    @apply space-y-3 leading-relaxed wrap-anywhere;
+    h3 {
+      @apply text-xl font-bold;
+    }
+    h4 {
+      @apply text-lg font-bold;
+    }
+    ul {
+      @apply list-disc pl-6;
+    }
+    ol {
+      @apply list-decimal pl-6;
+    }
+    blockquote {
+      @apply border-l-4 pl-4;
+    }
+    a {
+      @apply underline underline-offset-4;
+    }
+    img {
+      @apply h-auto max-w-full rounded-xl;
+    }
+  }
+}

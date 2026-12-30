@@ -158,7 +158,8 @@ export function ProductView({ product }: { product: Product }) {
         {product.description && (
           <section className="flex flex-col gap-2 border-t border-line pt-5">
             <h2 className="text-2xl">Description</h2>
-            <p className="max-w-prose whitespace-pre-line wrap-anywhere">{product.description}</p>
+            {/* The backend cleans it when it is saved. */}
+            <div className="description max-w-prose" dangerouslySetInnerHTML={{ __html: product.description }} />
           </section>
         )}
 

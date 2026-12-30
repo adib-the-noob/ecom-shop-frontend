@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { link, Page, ProductImage } from "@/components/ui";
+import { button, link, Page, ProductImage } from "@/components/ui";
 import { taka } from "@/lib/money";
 import { getOrder, type Order, statuses } from "@/lib/orders";
+import { getReturns } from "@/lib/returns";
 
 export const metadata = { title: "Order" };
 
@@ -17,6 +18,9 @@ const notes: Record<Order["status"], string> = {
 export default async function OrderPage({ params, searchParams }: PageProps<"/orders/[id]">) {
   const order = await getOrder((await params).id);
   if (!order) notFound();
+  // Only what was delivered can have any.
+  const returns = order.status === "DELIVERED" || order.status === "RETURNED" ? await getReturns(order.id) : [];
+  const isWaiting = returns.some((request) => request.status === "WAITING");
   const isNew = (await searchParams).placed && order.status === "PENDING";
   return (
     <Page title={isNew ? "Thank you, we have your order" : statuses[order.status]}>
@@ -46,6 +50,45 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
           <p className="flex items-baseline justify-between py-4 text-lg font-semibold">
             Total <span className="price text-3xl">{taka(order.total)}</span>
           </p>
+          {order.canReturn && !isWaiting && (
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2">
+              <Link href={`/orders/${order.id}/return`} className={button}>
+                Return items
+              </Link>
+              {order.returnUntil && <p className="text-quiet">Until {order.returnUntil}</p>}
+            </div>
+          )}
+          {returns.length > 0 && (
+            <section className="flex flex-col gap-3 pt-8">
+              <h2 className="text-2xl">Returns</h2>
+              <ul className="flex flex-col gap-4">
+                {returns.map((request) => (
+                  <li key={request.id} className="flex flex-col gap-1 rounded-xl border border-line p-4 sm:p-5">
+                    <p className="text-lg font-bold">
+                      {request.status === "WAITING"
+                        ? "Waiting for our answer"
+                        : request.status === "DECLINED"
+                          ? "Not accepted"
+                          : request.refunded?.amount
+                            ? `${taka(request.refunded.amount)} paid back`
+                            : "Returned"}
+                    </p>
+                    {request.status === "WAITING" && <p>Once we have checked the goods, we pay you back by {request.payTo}.</p>}
+                    {request.answer && <p className="wrap-anywhere">{request.answer}</p>}
+                    {!!request.refunded?.amount && (
+                      <p>
+                        By {request.refunded.method} on {request.refunded.date}
+                      </p>
+                    )}
+                    <p className="whitespace-pre-line text-quiet">{request.goods}</p>
+                    <p className="text-quiet">
+                      {request.reason}, asked on {request.date}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
         <dl className="flex flex-col gap-4 rounded-xl bg-mist p-5">
           {[

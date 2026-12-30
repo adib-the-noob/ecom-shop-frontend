@@ -79,6 +79,20 @@ export function TextArea({ label, ...input }: ComponentProps<"textarea"> & { lab
   );
 }
 
+export function Select({ label, children, ...select }: ComponentProps<"select"> & { label: string }) {
+  const id = useId();
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="font-semibold">
+        {label}
+      </label>
+      <select id={id} className={`${box} h-12`} {...select}>
+        {children}
+      </select>
+    </div>
+  );
+}
+
 export const Checkbox = ({ label, ...input }: ComponentProps<"input"> & { label: string }) => (
   <label className="flex min-h-11 items-center gap-3 text-lg">
     <input type="checkbox" className="size-6 accent-indigo" {...input} />

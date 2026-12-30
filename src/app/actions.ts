@@ -85,6 +85,27 @@ export async function placeOrder(_: FormState, data: FormData) {
   return result;
 }
 
+/** Asks to send goods back. The staff answer it, and pay the refund. */
+export async function askReturn(orderId: string, _: FormState, data: FormData) {
+  const result = await run(async () => {
+    const items = data
+      .getAll("itemId")
+      .map((id) => ({ order_item: String(id), quantity: Number(data.get(`quantity-${id}`) || 0) }))
+      .filter((item) => item.quantity !== 0);
+    if (!items.length) throw new UserError("Fill in how many you want to return.");
+    await userApi(`orders/${encodeURIComponent(orderId)}/returns/`, {
+      body: {
+        reason: text(data, "reason", "The reason"),
+        note: String(data.get("note") ?? "").trim(),
+        refund_method: text(data, "refundMethod", "How we pay you back"),
+        refund_number: mobile(text(data, "refundNumber", "The number for the refund")),
+        items,
+      },
+    });
+  });
+  return result.error ? result : redirect(`/orders/${encodeURIComponent(orderId)}`);
+}
+
 export async function login(_: FormState, data: FormData) {
   const result = await run(async () => {
     const email = text(data, "email", "Your email");

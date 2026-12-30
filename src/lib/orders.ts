@@ -11,6 +11,9 @@ type ApiOrder = {
   address: string;
   status: "PENDING" | "SHIPPED" | "DELIVERED" | "CANCELLED" | "RETURNED";
   created_at: string;
+  can_return: boolean;
+  /** Null without a limit. */
+  return_until: string | null;
   items: {
     id: string;
     variant: { id: string; name: string; product: { id: string; name: string; image: string | null } };
@@ -19,6 +22,9 @@ type ApiOrder = {
     returned: number;
   }[];
 };
+
+export const formatDate = (date: string) =>
+  new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" });
 
 const fromApi = (order: ApiOrder) => {
   const items = order.items.map(({ variant, unit_price, ...item }) => ({
@@ -34,12 +40,9 @@ const fromApi = (order: ApiOrder) => {
     phone: order.phone,
     address: order.address,
     status: order.status,
-    date: new Date(order.created_at).toLocaleDateString("en-GB", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-      timeZone: "Asia/Dhaka",
-    }),
+    date: formatDate(order.created_at),
+    canReturn: order.can_return,
+    returnUntil: order.return_until && formatDate(order.return_until),
     items,
     /** Without what came back. */
     total: items.reduce((sum, item) => sum + (item.quantity - item.returned) * item.unitPrice, 0),

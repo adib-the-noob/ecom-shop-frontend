@@ -155,6 +155,13 @@ export function ProductView({ product }: { product: Product }) {
 
         <p className="text-quiet">Pay in cash when it arrives. You can order without paying anything now.</p>
 
+        {product.description && (
+          <section className="flex flex-col gap-2 border-t border-line pt-5">
+            <h2 className="text-2xl">Description</h2>
+            <p className="max-w-prose whitespace-pre-line wrap-anywhere">{product.description}</p>
+          </section>
+        )}
+
         {attributes.some((attribute) => !attribute.hasStock) && (
           <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 border-t border-line pt-5">
             {attributes

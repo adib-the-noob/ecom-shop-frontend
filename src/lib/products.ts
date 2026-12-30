@@ -28,6 +28,7 @@ export async function getProducts(page: number, search: string) {
 type ApiProduct = {
   id: string;
   name: string;
+  description: string;
   image: string | null;
   images: { id: string; file: string; option: string }[];
   attributes: { name: string; value: string; has_stock: boolean }[];
@@ -38,6 +39,7 @@ type ApiProduct = {
 const fromApi = (product: ApiProduct) => ({
   id: product.id,
   name: product.name,
+  description: product.description,
   image: image(product.image),
   images: product.images.map(({ id, file }) => ({ id, file: fileOf(file) })),
   attributes: product.attributes.map(({ name, value, has_stock }) => ({ name, value, hasStock: has_stock })),

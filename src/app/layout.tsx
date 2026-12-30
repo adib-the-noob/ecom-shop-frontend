@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Anek_Bangla, Anek_Latin } from "next/font/google";
-import Form from "next/form";
 import Link from "next/link";
 import { CartPanel } from "@/components/cart-panel";
-import { SearchIcon, UserIcon } from "@/components/icons";
+import { OrdersIcon, UserIcon } from "@/components/icons";
 import { Logo } from "@/components/logo";
+import { SearchBox } from "@/components/search-box";
 import { hasSession } from "@/lib/auth";
 import { readCart } from "@/lib/cart-cookie";
 import "./globals.css";
@@ -37,10 +37,16 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             </Link>
             <nav aria-label="Your things" className="flex gap-1 sm:order-3 sm:ml-auto">
               {isLoggedIn ? (
-                <Link href="/account" className={item}>
-                  <UserIcon className="size-6" />
-                  Account
-                </Link>
+                <>
+                  <Link href="/orders" className={item}>
+                    <OrdersIcon className="size-6" />
+                    Orders
+                  </Link>
+                  <Link href="/account" className={item}>
+                    <UserIcon className="size-6" />
+                    Account
+                  </Link>
+                </>
               ) : (
                 <Link href="/login" className={item}>
                   <UserIcon className="size-6" />
@@ -49,18 +55,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               )}
               <CartPanel count={count} className={item} />
             </nav>
-            <Form action="/" role="search" className="relative w-full sm:order-2 sm:ml-4 sm:w-auto sm:max-w-lg sm:flex-1">
-              <input
-                type="search"
-                name="search"
-                aria-label="Search products"
-                placeholder="Search products"
-                className="h-11 w-full rounded-full bg-mist pr-4 pl-11 text-base placeholder:text-quiet"
-              />
-              <button type="submit" aria-label="Search" className="absolute inset-y-0 left-0 grid w-11 place-items-center rounded-full text-quiet hover:text-indigo">
-                <SearchIcon className="size-5" />
-              </button>
-            </Form>
+            <SearchBox />
           </div>
         </header>
         {children}

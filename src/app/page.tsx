@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { RememberSearch } from "@/components/search-box";
 import { Empty, link, Pager, ProductImage } from "@/components/ui";
 import { taka } from "@/lib/money";
 import { pageNumber } from "@/lib/pages";
@@ -21,6 +22,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         </div>
       )}
       <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-8 pb-16">
+        {search && page === 1 && found.rows.length > 0 && <RememberSearch search={search} image={found.rows[0].image} />}
         {search && (
           <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
             <h1 className="text-4xl wrap-anywhere">Results for “{search}”</h1>

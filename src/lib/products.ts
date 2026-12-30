@@ -5,10 +5,10 @@ import type { ApiPage } from "./pages";
 
 const image = (url: string | null) => url && fileOf(url);
 
-/** What is for sale, newest first. Null when there is no such page. */
-export async function getProducts(page: number, search: string) {
+/** What is for sale: the newest first, or the best matches of a search. Null when there is no such page. */
+export async function getProducts(page: number, search: string, size = 24) {
   type Row = { id: string; name: string; image: string | null; price_from: string; price_to: string };
-  const query = new URLSearchParams({ page: String(page), page_size: "24", search });
+  const query = new URLSearchParams({ page: String(page), page_size: String(size), search });
   const found = await orNotFound(api<ApiPage<Row>>(`shop/?${query}`));
   return (
     found && {
@@ -24,6 +24,8 @@ export async function getProducts(page: number, search: string) {
     }
   );
 }
+
+export type Suggestions = NonNullable<Awaited<ReturnType<typeof getProducts>>>;
 
 type ApiProduct = {
   id: string;

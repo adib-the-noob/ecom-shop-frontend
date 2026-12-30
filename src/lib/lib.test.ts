@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { formatCart, MAX_LINES, parseCart, priced } from "./cart";
 import { mobile, taka } from "./money";
 import { optionGroups, pick } from "./options";
+import { parseRecent, withRecent } from "./recent";
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 
@@ -58,4 +59,12 @@ test("mobile numbers and amounts are written the Bangladeshi way", () => {
   for (const bad of ["", "0171234567", "01212345678", "+4412345678901"]) assert.throws(() => mobile(bad));
   assert.equal(taka(12000000), "৳1,20,000");
   assert.equal(taka(9950), "৳99.50");
+});
+
+test("recent searches are listed once, the newest first", () => {
+  const entry = (search: string) => ({ search, image: null });
+  assert.deepEqual(withRecent([entry("bag"), entry("Shirt")], entry("shirt")), [entry("shirt"), entry("bag")]);
+  assert.equal(withRecent(Array.from({ length: 8 }, (_, i) => entry(`${i}`)), entry("new")).length, 8);
+  assert.deepEqual(parseRecent(JSON.stringify([entry("bag"), null, { search: 1 }])), [entry("bag")]);
+  for (const bad of [null, "", "{", "{}", "null"]) assert.deepEqual(parseRecent(bad), [], String(bad));
 });

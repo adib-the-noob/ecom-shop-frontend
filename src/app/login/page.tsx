@@ -13,7 +13,7 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
       {isOrdering && <p className="text-lg text-quiet">Log in to order. Your cart is kept.</p>}
       <ActionForm action={login} submitLabel="Log in">
         {isOrdering && <input type="hidden" name="next" value="checkout" />}
-        <Field name="email" label="Email" type="email" autoComplete="username" required />
+        <Field name="username" label="Mobile number or email" autoComplete="username" autoCapitalize="none" required />
         <Field name="password" label="Password" type="password" autoComplete="current-password" required />
       </ActionForm>
       <div className="flex flex-wrap justify-between gap-3">

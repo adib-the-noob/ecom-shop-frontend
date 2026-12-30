@@ -24,7 +24,7 @@ export type Address = ReturnType<typeof addressFromApi>;
 
 export async function getProfile(options: { next?: "checkout" } = {}) {
   const profile = await userApi<{
-    email: string;
+    email: string | null;
     full_name: string;
     phone_number: string;
     picture: string | null;

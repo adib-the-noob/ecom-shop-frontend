@@ -27,6 +27,12 @@ function text(data: FormData, name: string, label: string) {
   return value;
 }
 
+/** Customers log in with their mobile number, or with their email if they gave one. */
+function usernameOf(data: FormData) {
+  const value = text(data, "username", "Your mobile number or email");
+  return value.includes("@") ? value : mobile(value);
+}
+
 const addressBody = (data: FormData) => ({
   address: text(data, "address", "The address"),
   city: text(data, "city", "The city"),
@@ -36,8 +42,8 @@ const addressBody = (data: FormData) => ({
 
 /** Only addresses of our own, so a link can't send someone to another site after logging in. */
 const afterLogin = (data: FormData) => (data.get("next") === "checkout" ? "/checkout" : "/orders");
-const passwordPage = (data: FormData, email: string) =>
-  `/set-password?${new URLSearchParams({ email, ...(data.get("next") === "checkout" && { next: "checkout" }) })}`;
+const passwordPage = (data: FormData, username: string) =>
+  `/set-password?${new URLSearchParams({ username, ...(data.get("next") === "checkout" && { next: "checkout" }) })}`;
 
 export const addToCart = async (product: string, variant: string, quantity: number) =>
   run(async () => {
@@ -108,14 +114,14 @@ export async function askReturn(orderId: string, _: FormState, data: FormData) {
 
 export async function login(_: FormState, data: FormData) {
   const result = await run(async () => {
-    const email = text(data, "email", "Your email");
+    const username = usernameOf(data);
     const password = String(data.get("password") ?? "");
     if (!password) throw new UserError("Your password is required.");
-    await startSession(email, password).catch((error) => {
+    await startSession(username, password).catch((error) => {
       // 400 is an account the staff made: it has no password yet, and a code is on its way.
-      if (error instanceof ApiError && error.status === 400) redirect(passwordPage(data, email));
+      if (error instanceof ApiError && error.status === 400) redirect(passwordPage(data, username));
       if (error instanceof ApiError && error.status === 401)
-        throw new UserError("This email and password don't belong together.");
+        throw new UserError("This login and password don't belong together.");
       throw error;
     });
   });
@@ -123,35 +129,35 @@ export async function login(_: FormState, data: FormData) {
 }
 
 export async function register(_: FormState, data: FormData) {
-  let email = "";
+  let username = "";
   const result = await run(async () => {
-    const given = text(data, "email", "Your email");
     const full_name = text(data, "name", "Your name");
     const phone_number = mobile(text(data, "phone", "Your mobile number"));
-    await api("auth/create-user/", { body: { email: given, full_name, phone_number } });
-    email = given;
+    const email = String(data.get("email") ?? "").trim();
+    await api("auth/create-user/", { body: { email, full_name, phone_number } });
+    username = phone_number;
   });
-  return result.error ? result : redirect(passwordPage(data, email));
+  return result.error ? result : redirect(passwordPage(data, username));
 }
 
 export async function forgotPassword(_: FormState, data: FormData) {
-  let email = "";
+  let username = "";
   const result = await run(async () => {
-    const given = text(data, "email", "Your email");
-    await api("auth/forgot-password/", { body: { email: given } });
-    email = given;
+    const given = usernameOf(data);
+    await api("auth/forgot-password/", { body: { username: given } });
+    username = given;
   });
-  return result.error ? result : redirect(passwordPage(data, email));
+  return result.error ? result : redirect(passwordPage(data, username));
 }
 
 export async function setPassword(_: FormState, data: FormData) {
   const result = await run(async () => {
-    const email = text(data, "email", "Your email");
+    const username = usernameOf(data);
     const otp = text(data, "otp", "The code");
     const password = String(data.get("password") ?? "");
     if (!password) throw new UserError("A new password is required.");
-    await api("auth/set-password/", { body: { email, otp, password } });
-    await startSession(email, password);
+    await api("auth/set-password/", { body: { username, otp, password } });
+    await startSession(username, password);
   });
   return result.error ? result : redirect(afterLogin(data));
 }
@@ -160,7 +166,11 @@ export async function saveProfile(_: FormState, data: FormData) {
   const result = await run(async () => {
     const full_name = text(data, "name", "Your name");
     const phone_number = mobile(text(data, "phone", "Your mobile number"));
-    await userApi("profile/", { method: "PATCH", body: { full_name, phone_number } });
+    const current_password = String(data.get("currentPassword") ?? "");
+    await userApi("profile/", {
+      method: "PATCH",
+      body: { full_name, phone_number, ...(current_password && { current_password }) },
+    });
   });
   refresh();
   return { ...result, saved: !result.error };

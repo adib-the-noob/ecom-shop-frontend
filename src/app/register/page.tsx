@@ -12,8 +12,16 @@ export default async function Register({ searchParams }: PageProps<"/register">)
       <ActionForm action={register} submitLabel="Create account">
         {isOrdering && <input type="hidden" name="next" value="checkout" />}
         <Field name="name" label="Your name" autoComplete="name" maxLength={150} required />
-        <Field name="phone" label="Mobile number" type="tel" autoComplete="tel" placeholder="01712345678" required />
-        <Field name="email" label="Email" hint="We send a code to it." type="email" autoComplete="email" required />
+        <Field
+          name="phone"
+          label="Mobile number"
+          hint="We send a code to it."
+          type="tel"
+          autoComplete="tel"
+          placeholder="01712345678"
+          required
+        />
+        <Field name="email" label="Email (optional)" hint="You can also log in with it." type="email" autoComplete="email" />
       </ActionForm>
       <Link href={`/login${isOrdering ? "?next=checkout" : ""}`} className={`${link} self-start`}>
         I have an account

@@ -7,9 +7,9 @@ export const metadata = { title: "Forgot your password" };
 export default async function ForgotPassword({ searchParams }: PageProps<"/forgot-password">) {
   return (
     <Page title="Forgot your password?" width="max-w-md">
-      <ActionForm action={forgotPassword} submitLabel="Email me a code">
+      <ActionForm action={forgotPassword} submitLabel="Send me a code">
         {(await searchParams).next === "checkout" && <input type="hidden" name="next" value="checkout" />}
-        <Field name="email" label="Email" type="email" autoComplete="username" required />
+        <Field name="username" label="Mobile number or email" autoComplete="username" autoCapitalize="none" required />
       </ActionForm>
     </Page>
   );

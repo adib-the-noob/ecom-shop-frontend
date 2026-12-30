@@ -12,4 +12,4 @@ npm test
 
 - The cart is a cookie with ids and amounts. Names, prices and stock always come from the backend.
 - Someone sees the exact total before ordering. The backend refuses the order when a price changed since.
-- In development the emailed code is always 123456.
+- In development the code sent to the phone is always 123456.

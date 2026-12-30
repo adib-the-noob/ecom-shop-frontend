@@ -35,8 +35,8 @@ export async function userApi<T>(path: string, { next, ...options }: Parameters<
   });
 }
 
-export async function startSession(email: string, password: string) {
-  await saveSession(await api<{ refresh: string }>("auth/login/", { body: { email, password } }));
+export async function startSession(username: string, password: string) {
+  await saveSession(await api<{ refresh: string }>("auth/login/", { body: { username, password } }));
 }
 
 export async function saveSession({ refresh }: { refresh: string }) {

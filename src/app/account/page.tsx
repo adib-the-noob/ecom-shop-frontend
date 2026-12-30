@@ -30,7 +30,16 @@ export default async function Account() {
         <ActionForm action={saveProfile} submitLabel="Save details">
           <Field name="name" label="Your name" autoComplete="name" defaultValue={profile.name} maxLength={150} required />
           <Field name="phone" label="Mobile number" type="tel" autoComplete="tel" defaultValue={profile.phone} required />
-          <Field label="Email" hint="You log in with this, so it can't be changed." type="email" value={profile.email} readOnly />
+          <Field
+            name="currentPassword"
+            label="Current password"
+            hint="Only needed to change your mobile number."
+            type="password"
+            autoComplete="current-password"
+          />
+          {profile.email && (
+            <Field label="Email" hint="You can log in with this, so it can't be changed." type="email" value={profile.email} readOnly />
+          )}
         </ActionForm>
       </section>
 
@@ -78,7 +87,7 @@ export default async function Account() {
         <div className="flex flex-col gap-5">
           <ActionForm action={changePassword} submitLabel="Change password" isCleared>
             {/* Tells password managers whose password it is. */}
-            <input type="email" name="username" autoComplete="username" value={profile.email} readOnly hidden />
+            <input name="username" autoComplete="username" value={profile.phone} readOnly hidden />
             <Field name="current" label="Current password" type="password" autoComplete="current-password" required />
             <Field
               name="password"
